@@ -1,0 +1,97 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "$id": "https://raw.githubusercontent.com/./master/nextflow_schema.json",
+  "title": ". pipeline parameters",
+  "description": "",
+  "type": "object",
+  "definitions": {
+    "input_output_options": {
+      "title": "Input/output options",
+      "type": "object",
+      "fa_icon": "fas fa-terminal",
+      "description": "Define where the pipeline should find input data and save output data.",
+      "required": ["outdir"],
+      "properties": {
+        "outdir": {
+          "type": "string",
+          "format": "directory-path",
+          "description": "The output directory where the results will be saved. You have to use absolute paths to storage on Cloud infrastructure.",
+          "fa_icon": "fas fa-folder-open",
+          "default": "copla_results"
+        }
+      }
+    },
+    "container_options": {
+      "title": "Container Options",
+      "type": "object",
+      "description": "",
+      "default": "",
+      "properties": {
+        "container1": {
+          "type": "string",
+          "default": "mcare/copla_v0.4",
+          "description": "Docker/singularity container with required software",
+          "help_text": "Docker/singularity container with required software"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "$ref": "#/definitions/input_output_options"
+    },
+    {
+      "$ref": "#/definitions/container_options"
+    }
+  ],
+  "properties": {
+    "sample_sheet": {
+      "type": "string",
+      "default": "sample_sheet.csv"
+    },
+    "copla_bin_file": {
+      "type": "string",
+      "default": "/root/MySoftware/nf-copla/data/bin.tar.gz"
+    },
+    "copla_refgraph": {
+      "type": "string",
+      "default": "Copla_RS84/RS84f_sHSBM.pickle"
+    },
+    "copla_reflist": {
+      "type": "string",
+      "default": "Copla_RS84/CoplaDB.fofn"
+    },
+    "copla_t": {
+      "type": "string",
+      "default": "circular"
+    },
+    "copla_k": {
+      "type": "string",
+      "default": "Bacteria"
+    },
+    "copla_p": {
+      "type": "string",
+      "default": "Firmicutes"
+    },
+    "copla_c": {
+      "type": "string",
+      "default": "Bacilli"
+    },
+    "copla_o": {
+      "type": "string",
+      "default": "Lactobacillales"
+    },
+    "copla_f": {
+      "type": "string",
+      "default": "Lactobacillaceae"
+    },
+    "copla_g": {
+      "type": "string",
+      "default": "Lactobacillus"
+    },
+    "copla_s": {
+      "type": "string",
+      "default": "Lactobacillus sp. D1501"
+    }
+  }
+}
