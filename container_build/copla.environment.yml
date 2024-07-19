@@ -1,0 +1,17 @@
+name: copla
+channels:
+  - conda-forge
+  - bioconda
+  - defaults
+dependencies:
+  - python=3.9.0
+  - numpy=1.22.4
+  - pandas=1.1.5
+  - blast=2.10.1
+  - prodigal=2.6.3
+  - hmmer=3.3.1
+  - plasmidfinder=2.1.1
+  - ruby=2.7.2
+  - parallel
+  - graph-tool=2.35
+  - python_abi=3.9.0

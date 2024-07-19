@@ -1,0 +1,82 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load .dockerignore
+#1 transferring context: 2B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 2.59kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/condaforge/mambaforge:24.3.0-0
+#3 DONE 0.6s
+
+#4 [ 1/19] FROM docker.io/condaforge/mambaforge:24.3.0-0@sha256:8a7c435e8a14198f584ddab3a5c1af36f912b616119cb1622a53c72b5e0c89c1
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 73B done
+#5 DONE 0.0s
+
+#6 [16/19] RUN python setup.py build &&     python setup.py test -vv &&     python setup.py install --prefix=/opt/conda
+#6 CACHED
+
+#7 [17/19] WORKDIR /opt/copla
+#7 CACHED
+
+#8 [11/19] COPY startup.sh /opt/startup.sh
+#8 CACHED
+
+#9 [12/19] RUN chmod +x /opt/startup.sh
+#9 CACHED
+
+#10 [ 7/19] COPY --chown=: copla.environment.yml /tmp/copla.environment.yml
+#10 CACHED
+
+#11 [18/19] RUN wget https://github.com/lmrodriguezr/enveomics/raw/master/Scripts/ani.rb &&     chmod +x ani.rb &&     mv ani.rb bin &&     bin/download_Copla_databases.sh
+#11 CACHED
+
+#12 [14/19] RUN wget https://github.com/gem-pasteur/macsyfinder/archive/macsyfinder-1.0.5.tar.gz &&     tar zxf macsyfinder-1.0.5.tar.gz &&     wget https://github.com/gem-pasteur/macsyview/archive/macsyview-1.0.1.tar.gz &&     tar zxf macsyview-1.0.1.tar.gz &&     mv macsyfinder-macsyfinder-1.0.5 src &&     mv macsyview-macsyview-1.0.1 src/macsyview
+#12 CACHED
+
+#13 [ 6/19] WORKDIR /opt/copla
+#13 CACHED
+
+#14 [ 8/19] RUN mamba env create -y -n copla -f /tmp/copla.environment.yml &&     mamba clean --all --yes
+#14 CACHED
+
+#15 [ 9/19] RUN mamba env create -y -n macsyfinder -f macsyfinder.environment.yml &&     mamba clean --all --yes
+#15 CACHED
+
+#16 [ 2/19] RUN apt-get -y update
+#16 CACHED
+
+#17 [ 3/19] RUN apt-get -y install --fix-missing
+#17 CACHED
+
+#18 [15/19] WORKDIR /opt/conda/envs/macsyfinder/src
+#18 CACHED
+
+#19 [10/19] RUN echo "conda activate copla" >> ~/.bash_profile
+#19 CACHED
+
+#20 [13/19] WORKDIR /opt/conda/envs/macsyfinder
+#20 CACHED
+
+#21 [ 5/19] RUN git clone https://github.com/santirdnd/COPLA /opt/copla
+#21 CACHED
+
+#22 [ 4/19] RUN apt-get install -y     procps     wget     curl     zip     unzip     libgtk-3-0     git
+#22 CACHED
+
+#23 [19/19] WORKDIR /opt/copla
+#23 CACHED
+
+#24 exporting to image
+#24 exporting layers done
+#24 writing image sha256:d6c112170754f0b55a93e00a748ad9387eab913c51aaec1d78af7bb522d0a7d4 done
+#24 naming to docker.io/library/monkey done
+#24 DONE 0.0s
+
+What's Next?
+  View a summary of image vulnerabilities and recommendations → docker scout quickview
