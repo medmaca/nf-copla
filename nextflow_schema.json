@@ -19,8 +19,7 @@
           "type": "string",
           "format": "directory-path",
           "description": "The output directory where the results will be saved. You have to use absolute paths to storage on Cloud infrastructure.",
-          "fa_icon": "fas fa-folder-open",
-          "default": "copla_results"
+          "fa_icon": "fas fa-folder-open"
         }
       }
     },
@@ -30,9 +29,14 @@
       "description": "",
       "default": "",
       "properties": {
+        "copla_bin_file": {
+          "type": "string",
+          "default": "$projectDir/data/bin.tar.gz",
+          "hidden": true
+        },
         "container1": {
           "type": "string",
-          "default": "mcare/copla_v0.4",
+          "default": "mcare/copla_v0.3",
           "description": "Docker/singularity container with required software",
           "help_text": "Docker/singularity container with required software",
           "hidden": true
@@ -49,10 +53,6 @@
     }
   ],
   "properties": {
-    "copla_bin_file": {
-      "type": "string",
-      "default": "$projectDir/data/bin.tar.gz"
-    },
     "copla_refgraph": {
       "type": "string",
       "default": "Copla_RS84/RS84f_sHSBM.pickle"
