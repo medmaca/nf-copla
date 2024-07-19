@@ -10,8 +10,11 @@
       "type": "object",
       "fa_icon": "fas fa-terminal",
       "description": "Define where the pipeline should find input data and save output data.",
-      "required": ["outdir"],
+      "required": ["sample_sheet", "outdir"],
       "properties": {
+        "sample_sheet": {
+          "type": "string"
+        },
         "outdir": {
           "type": "string",
           "format": "directory-path",
@@ -31,7 +34,8 @@
           "type": "string",
           "default": "mcare/copla_v0.4",
           "description": "Docker/singularity container with required software",
-          "help_text": "Docker/singularity container with required software"
+          "help_text": "Docker/singularity container with required software",
+          "hidden": true
         }
       }
     }
@@ -45,13 +49,9 @@
     }
   ],
   "properties": {
-    "sample_sheet": {
-      "type": "string",
-      "default": "sample_sheet.csv"
-    },
     "copla_bin_file": {
       "type": "string",
-      "default": "/root/MySoftware/nf-copla/data/bin.tar.gz"
+      "default": "$projectDir/data/bin.tar.gz"
     },
     "copla_refgraph": {
       "type": "string",
