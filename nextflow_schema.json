@@ -60,38 +60,6 @@
     "copla_reflist": {
       "type": "string",
       "default": "Copla_RS84/CoplaDB.fofn"
-    },
-    "copla_t": {
-      "type": "string",
-      "default": "circular"
-    },
-    "copla_k": {
-      "type": "string",
-      "default": "Bacteria"
-    },
-    "copla_p": {
-      "type": "string",
-      "default": "Firmicutes"
-    },
-    "copla_c": {
-      "type": "string",
-      "default": "Bacilli"
-    },
-    "copla_o": {
-      "type": "string",
-      "default": "Lactobacillales"
-    },
-    "copla_f": {
-      "type": "string",
-      "default": "Lactobacillaceae"
-    },
-    "copla_g": {
-      "type": "string",
-      "default": "Lactobacillus"
-    },
-    "copla_s": {
-      "type": "string",
-      "default": "Lactobacillus sp. D1501"
     }
   }
 }
