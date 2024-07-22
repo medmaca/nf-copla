@@ -17,14 +17,6 @@ process RUN_COPLA{
     path copla_bin_file
     val copla_refgraph
     val copla_reflist
-    // val copla_t
-    // val copla_k
-    // val copla_p
-    // val copla_c
-    // val copla_o
-    // val copla_f
-    // val copla_g
-    // val copla_s
 
     output:
     val meta, emit: ch_copla_meta
