@@ -17,26 +17,28 @@ process RUN_COPLA{
     path copla_bin_file
     val copla_refgraph
     val copla_reflist
-    val copla_t
-    val copla_k
-    val copla_p
-    val copla_c
-    val copla_o
-    val copla_f
-    val copla_g
-    val copla_s
+    // val copla_t
+    // val copla_k
+    // val copla_p
+    // val copla_c
+    // val copla_o
+    // val copla_f
+    // val copla_g
+    // val copla_s
 
     output:
     val meta, emit: ch_copla_meta
     path "${meta.name}_output/*", emit: ch_copla_output
 
+
+
     script:
     database_prefix = '/opt/copla/databases'
     if(amino_acid==[]){
-        run_command = "bin/copla.py $nucleotide $database_prefix/$copla_refgraph $database_prefix/$copla_reflist ${meta.name}_output -t '$copla_t' -k '$copla_k' -p '$copla_p' -c '$copla_c' -o '$copla_o' -f '$copla_f' -g '$copla_g' -s '$copla_s'"
+        run_command = "bin/copla.py $nucleotide $database_prefix/$copla_refgraph $database_prefix/$copla_reflist ${meta.name}_output -t '${meta.topology}' -k '${meta.tax_kingdom}'  -p '${meta.tax_phylum}' -c '${meta.tax_class}' -o '${meta.order}' -f '${meta.tax_family}' -g '${meta.tax_genus}' -s '${meta.tax_species}'"
         
     }else{
-        run_command = "bin/copla.py $nucleotide $database_prefix/$copla_refgraph $database_prefix/$copla_reflist ${meta.name}_output -a $amino_acid -t '$copla_t' -k '$copla_k' -p '$copla_p' -c '$copla_c' -o '$copla_o' -f '$copla_f' -g '$copla_g' -s '$copla_s'"
+        run_command = "bin/copla.py $nucleotide $database_prefix/$copla_refgraph $database_prefix/$copla_reflist ${meta.name}_output -a $amino_acid -t '${meta.topology}' -k '${meta.tax_kingdom}'  -p '${meta.tax_phylum}' -c '${meta.tax_class}' -o '${meta.order}' -f '${meta.tax_family}' -g '${meta.tax_genus}' -s '${meta.tax_species}'"
     }
     
     """
