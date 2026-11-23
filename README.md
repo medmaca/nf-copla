@@ -144,12 +144,12 @@ nextflow run /path/to/nf-copla \
     --outdir /data/plasmids/copla_results
 ```
 
-### On a SLURM cluster (Viking)
+### On a SLURM cluster
 
-The `slurm` profile submits each task as a SLURM job charged to the project account in the `USER_ACCOUNT` environment variable. Combine it with `apptainer`:
+The `slurm` profile (`conf/slurm.config`) submits each task as a SLURM job. If your cluster charges jobs to an account, put it in the `USER_ACCOUNT` environment variable; leave it unset otherwise. Combine the profile with a container profile, usually `apptainer`:
 
 ```bash
-export USER_ACCOUNT=<your_slurm_account>
+export USER_ACCOUNT=<your_slurm_account>   # only if your cluster uses accounts
 export NXF_VER=25.10.9
 
 nextflow run /path/to/nf-copla \
@@ -158,7 +158,48 @@ nextflow run /path/to/nf-copla \
     --outdir /path/to/copla_results
 ```
 
-Run the Nextflow head process from a login shell, or inside its own long-running job, so that `module` and `apptainer` are available to the jobs it submits. Add `-resume` to continue a run without repeating finished tasks.
+Run the Nextflow head process from a login shell, or inside its own long-running job, so that `module` and `apptainer` are available to the jobs it submits. Add `-resume` to continue a run without repeating finished tasks. Check the resources in `conf/slurm.config` (4 CPUs, 16 GB and 12 hours per task, at most 2,000 queued jobs) against your cluster's limits.
+
+### On other schedulers (SGE, LSF, PBS)
+
+Only SLURM has a ready-made profile. For another scheduler, write a small configuration file of your own. Nextflow supports most schedulers directly: see the list of [executors](https://www.nextflow.io/docs/latest/executor.html) and their names (`sge`, `lsf`, `pbspro`, `pbs`, `moab` and others).
+
+1. Start from `conf/slurm.config` and change `executor` to your scheduler's name.
+2. Keep the generic resource directives (`cpus`, `memory`, `time`, and `queue` if you need a specific queue). Nextflow translates them into the scheduler's own options, so only site-specific flags go in `clusterOptions`.
+3. Add anything the scheduler needs that has no generic directive. For SGE this is the parallel environment (`penv`): without it a multi-CPU task is not given its slots. Ask your administrators, or list the environments with `qconf -spl`.
+4. Keep the `executor` block (`queueSize`, `submitRateLimit`, `jobName`); those settings work for every scheduler.
+
+An example for SGE, saved as `my_sge.config`:
+
+```nextflow
+process {
+    executor = 'sge'
+    penv = 'smp'                  // your site's parallel environment
+    queue = 'all.q'               // optional
+    cpus = 4
+    memory = '16G'
+    time = '12h'
+    clusterOptions = '-V -P my_project'   // site-specific options
+}
+
+executor {
+    queueSize = 200
+    submitRateLimit = '10/1sec'
+}
+```
+
+Use it without editing the pipeline by passing it with `-c`, alongside a container profile:
+
+```bash
+nextflow run /path/to/nf-copla -c my_sge.config -profile apptainer \
+    --sample_sheet /path/to/sample_sheet.csv --outdir /path/to/copla_results
+```
+
+Alternatively, save it as `conf/sge.config` and add `sge { includeConfig 'conf/sge.config' }` to the `profiles` block in `nextflow.config`, then use `-profile sge,apptainer`. Keep the `profiles` block last in `nextflow.config`, because settings written after it override the profiles.
+
+Before a real run, check the merged settings with `nextflow config /path/to/nf-copla -c my_sge.config -profile apptainer`. After the first job is submitted, look at the scheduler directives at the top of its `.command.run` in the work directory. The [nf-core/configs](https://github.com/nf-core/configs) repository has configurations for many institutional clusters; their `process` and `executor` settings are a useful starting point.
+
+If your cluster has Singularity rather than Apptainer, add `singularity.enabled = true` and `singularity.autoMounts = true` to your configuration file instead of using `-profile apptainer`.
 
 ## Parameters
 
@@ -179,7 +220,7 @@ Run the Nextflow head process from a login shell, or inside its own long-running
 | --- | --- |
 | `docker` | Runs tasks in Docker. |
 | `apptainer` | Runs tasks in Apptainer, with automatic bind mounts. |
-| `slurm` | Submits tasks to SLURM with 4 CPUs, 16 GB and 12 hours each, charged to `$USER_ACCOUNT`. |
+| `slurm` | Submits tasks to SLURM with 4 CPUs, 16 GB and 12 hours each, charged to `$USER_ACCOUNT` when it is set. |
 
 ## Outputs
 
@@ -203,7 +244,7 @@ For each sample sheet row there is one folder in `--outdir`. The file names insi
 
 The meaning of each of the main files is described in the [upstream README](https://github.com/santirdnd/COPLA#copla-output).
 
-The pipeline was checked on 23 November 2026 with the two COPLA test plasmids, using Nextflow 25.10.9 and Docker. Both predictions matched the expected output shipped with COPLA (PTU-X4 for NZ_CP028167.1, PTU-Lab26 for NZ_CP028329.1). The two plasmids took about 20 minutes, run side by side on a workstation. The `apptainer` profile gave the same prediction for NZ_CP028167.1 (Apptainer 1.3.2, with image conversion included in its 18-minute run). The `slurm` profile was not tested.
+The pipeline was checked on 23 November 2026 with the two COPLA test plasmids, using Nextflow 25.10.9 and Docker. Both predictions matched the expected output shipped with COPLA (PTU-X4 for NZ_CP028167.1, PTU-Lab26 for NZ_CP028329.1). The two plasmids took about 20 minutes, run side by side on a workstation. The `apptainer` profile gave the same prediction for NZ_CP028167.1 (Apptainer 1.3.2, with image conversion included in its 18-minute run). The `slurm` profile was not run on a cluster; its generated job directives were checked with a stand-in `sbatch`.
 
 ## Nextflow version
 
@@ -256,7 +297,6 @@ Both were checked separately on Nextflow 26.10.5, but the patched pipeline has n
 - A sample that fails stops the whole run (Nextflow's default error strategy). Check `topology` and the file paths in the sample sheet before a large run.
 - COPLA's re-clustering step is not seeded, so `<fasta>.sHSBM.tsv` (the re-clustered reference network) differs between runs: in the tests above, about 310 of its 9,895 reference plasmids changed label between two runs. The query's prediction, score, ANI and related-plasmid tables were identical, but a borderline query could in principle change. Do not expect byte-identical results from a re-run.
 - COPLA hard-codes `hmmscan --cpu 9`, while the `slurm` profile requests 4 CPUs per task, so the hmmscan step can use more CPUs than the job asked for.
-- `queueSize`, `submitRateLimit`, `exitReadTimeout` and `jobName` in `conf/slurm.config` are set in the `process` scope, but Nextflow only reads them from the `executor` scope, so they currently have no effect.
 - The `process_long` label on `RUN_COPLA` is not used by any configuration.
 - The databases are those downloaded when the image was built in May 2024. Upstream COPLA, including its RefSeq84 reference set, has not been updated since June 2021.
 
