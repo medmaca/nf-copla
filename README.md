@@ -214,21 +214,17 @@ Error main.nf:27:27: Unexpected input: ','
 │  27 |         meta.replaceAll((k,v) -> (v == '')? '-': v)
 ```
 
+These results are from before the version check below was added:
+
 | Nextflow version | Result |
 | --- | --- |
 | 25.10.9 (latest 25.10 release) | Runs; results match COPLA's expected output. |
 | 26.10.5 | Fails to compile with the strict parser (the default). |
 | 26.10.5 with `NXF_SYNTAX_PARSER=v1` | Runs with the legacy parser; predictions identical to 25.10.9. |
 
-**The newest release line that runs this pipeline unchanged is 25.10.x.** Constrain it in one of these ways.
+**The newest release line that runs this pipeline unchanged is 25.10.x.** Two things keep runs on it:
 
-1. Pin the version for your shell or job script. The Nextflow launcher downloads and uses that version, whatever version is installed:
-
-   ```bash
-   export NXF_VER=25.10.9
-   ```
-
-2. Make the pipeline itself refuse incompatible versions by adding a `manifest` block to `nextflow.config`, above the `profiles` block. The leading `!` turns the check into a hard error instead of a warning:
+1. The pipeline refuses incompatible versions. `nextflow.config` contains:
 
    ```nextflow
    manifest {
@@ -236,15 +232,17 @@ Error main.nf:27:27: Unexpected input: ','
    }
    ```
 
-   Tested: Nextflow 26.10.5 then stops at once with `Nextflow version 26.10.5 does not match version required by pipeline: <26.04.0` instead of a compilation error, and 25.10.9 starts normally. Combine it with `NXF_VER` so the run uses a version that passes the check.
+   The leading `!` makes this a hard error rather than a warning. Tested: Nextflow 26.10.5 stops at once with `Nextflow version 26.10.5 does not match version required by pipeline: <26.04.0`, instead of a compilation error, and 25.10.9 starts normally.
 
-3. As a stopgap on 26.x, re-enable the legacy parser:
+2. You choose the version with `NXF_VER`, in your shell or job script. The Nextflow launcher downloads and uses that version, whatever version is installed:
 
    ```bash
-   export NXF_SYNTAX_PARSER=v1
+   export NXF_VER=25.10.9
    ```
 
-   The Nextflow documentation says the legacy parser will be removed in a future release, so this option will stop working. It also conflicts with option 2, which blocks every 26.x version.
+   Older releases stay available for download. The Nextflow 27.04 documentation (27.04 was not yet released when this was written) says its launcher can only start versions from 24.07.0-edge onwards this way, which still includes 25.10.9.
+
+Nextflow 26.x can also run the pipeline with the legacy parser re-enabled (`NXF_SYNTAX_PARSER=v1`), but the manifest check above blocks 26.x, so that route needs the `manifest` block removed. The Nextflow documentation says the legacy parser will be removed in a future release.
 
 The long-term fix is to update the code to the strict syntax. Two changes are needed so far:
 
