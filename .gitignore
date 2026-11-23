@@ -1,0 +1,8 @@
+# Nextflow run state, logs and task work directories
+.nextflow/
+.nextflow.log*
+work/
+
+# Default local results and container image caches
+results/
+*.sif
